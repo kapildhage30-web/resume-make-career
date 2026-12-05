@@ -1,1 +1,4 @@
-{ "outputDirectory": "public" }
+{
+  "outputDirectory": "public",
+  "functions": { "api/improve.js": { "maxDuration": 60 } }
+}

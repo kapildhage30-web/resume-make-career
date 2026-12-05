@@ -1,4 +1,7 @@
 {
   "outputDirectory": "public",
-  "functions": { "api/improve.js": { "maxDuration": 60 } }
+  "functions": {
+    "api/improve.js": { "maxDuration": 60 },
+    "api/download.js": { "maxDuration": 30, "includeFiles": "node_modules/pdfkit/js/data/**" }
+  }
 }

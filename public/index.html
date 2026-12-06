@@ -158,12 +158,16 @@ $("pay").onclick=async()=>{$("pay").disabled=true;$("ps").textContent="Starting 
     let j=null,st="";
     try{const x=await fetch("/api/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_id:r.razorpay_order_id,payment_id:r.razorpay_payment_id,signature:r.razorpay_signature,data})});
      st=x.status;j=await x.json()}catch(e){j=null}
-    if(!j||!j.pdf){$("ps").textContent="❌ Payment received but PDF could not be created (error "+(st||"network")+"). Please contact support with Payment ID: "+r.razorpay_payment_id;$("pay").disabled=false;return}
+    if(!j||(!j.pdf&&!j.html)){$("ps").textContent="❌ Payment received but file could not be created (error "+(st||"network")+"). Please contact support with Payment ID: "+r.razorpay_payment_id;$("pay").disabled=false;return}
     const save=(blob,ext)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=($("name").value||"resume").replace(/\s+/g,"_")+"_ATS_Resume."+ext;a.click()};
-    const bin=atob(j.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-    save(new Blob([u],{type:"application/pdf"}),"pdf");window._html=j.html;
-    $("ps").innerHTML="✅ PDF downloaded! <a href='#' id='hl'>Need an HTML copy too? Click here</a>";
-    $("hl").onclick=e=>{e.preventDefault();save(new Blob([window._html],{type:"text/html"}),"html")};$("pay").disabled=false},
+    window._html=j.html;
+    if(j.pdf){const bin=atob(j.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+     save(new Blob([u],{type:"application/pdf"}),"pdf");
+     $("ps").innerHTML="✅ PDF downloaded! <a href='#' id='hl'>Need an HTML copy too? Click here</a>"}
+    else{save(new Blob([j.html],{type:"text/html"}),"html");
+     $("ps").innerHTML="✅ Payment done. PDF engine had a problem ("+esc(j.pdfError||"unknown")+"), so we downloaded your resume as an HTML file. Open it and press Print → Save as PDF. <a href='#' id='hl'>Download again</a>"}
+    $("hl").onclick=e=>{e.preventDefault();save(new Blob([window._html],{type:"text/html"}),"html")};
+    $("pay").disabled=false},
    modal:{ondismiss:()=>{$("pay").disabled=false;$("ps").textContent=""}}});rz.open();
  }catch(e){$("ps").textContent="❌ Could not start payment. Please try again.";$("pay").disabled=false}};
 fetch("/api/price").then(r=>r.json()).then(j=>{if(j.price)document.querySelectorAll(".price").forEach(e=>e.textContent="₹"+j.price)}).catch(()=>{});
